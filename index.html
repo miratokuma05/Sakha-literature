@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="sah">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Айымньылары сопоставление — Саха суруйааччылара</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #1e3c3f;
+            background-image: linear-gradient(145deg, #2a5a5e 0%, #173234 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            margin: 0;
+        }
+
+        .game-container {
+            max-width: 1100px;
+            width: 100%;
+            background: rgba(255, 248, 235, 0.92);
+            backdrop-filter: blur(6px);
+            border-radius: 48px 48px 32px 32px;
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.5), 0 0 0 2px #d9b382 inset;
+            padding: 30px 25px 35px;
+            border: 1px solid #f3e1c0;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.2rem;
+            letter-spacing: 1px;
+            color: #2d1f0e;
+            text-shadow: 3px 3px 0 #dbb87c;
+            margin-top: -10px;
+            margin-bottom: 6px;
+            font-weight: 700;
+            word-break: break-word;
+            line-height: 1.2;
+        }
+
+        .subhead {
+            text-align: center;
+            font-size: 1.1rem;
+            color: #4d2f18;
+            font-style: italic;
+            margin-bottom: 24px;
+            border-bottom: 2px dashed #b2895c;
+            padding-bottom: 12px;
+        }
+
+        .columns {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .column {
+            flex: 1 1 240px;
+            min-width: 200px;
+            background: #fcf3e2;
+            border-radius: 28px;
+            padding: 18px 12px 12px;
+            box-shadow: 0 8px 0 #9b7b5b, 0 10px 20px rgba(0, 0, 0, 0.2);
+            border: 1px solid #dbbd9b;
+        }
+
+        .column h2 {
+            text-align: center;
+            font-size: 1.3rem;
+            margin-bottom: 16px;
+            color: #2e1e0e;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            background: #e9d6be;
+            display: inline-block;
+            padding: 4px 16px;
+            border-radius: 40px;
+            margin-left: auto;
+            margin-right: auto;
+            width: fit-content;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .author-card, .work-card {
+            background: white;
+            border-radius: 50px;
+            padding: 14px 14px;
+            text-align: center;
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: #1d2b2c;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            box-shadow: 0 5px 0 #b4936b, 0 6px 12px rgba(0, 0, 0, 0.15);
+            border: 2px solid #e9cba7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 70px;
+            word-break: break-word;
+            line-height: 1.3;
+            user-select: none;
+            position: relative;
+        }
+
+        .author-card {
+            background: #fef7e9;
+            border-color: #c9a87c;
+            font-weight: 700;
+            color: #2a1c0c;
+        }
+
+        .work-card {
+            background: #e2f0e8;
+            border-color: #6f9a8b;
+            color: #10332b;
+        }
+
+        .author-card.selected, .work-card.selected {
+            background: #cbe5ff;
+            border-color: #2e7bb0;
+            transform: scale(1.02);
+            box-shadow: 0 0 0 4px #aad0f0, 0 5px 0 #2a5a6e;
+        }
+
+        .author-card.matched, .work-card.matched {
+            background: #b7d9b1;
+            border-color: #2f6b3a;
+            box-shadow: 0 5px 0 #32633b, 0 6px 12px rgba(0, 0, 0, 0.15);
+            opacity: 0.9;
+            cursor: default;
+            pointer-events: none;
+            color: #1a3f1e;
+            transition: 0.2s;
+        }
+
+        .author-card.matched::after, .work-card.matched::after {
+            content: "✓";
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #1d6b28;
+            margin-left: 10px;
+        }
+
+        .author-card.matched {
+            background: #c2e0b6;
+        }
+
+        .work-card.matched {
+            background: #c2e0b6;
+        }
+
+        .status {
+            text-align: center;
+            font-size: 1.15rem;
+            margin: 10px 0 20px;
+            min-height: 3rem;
+            font-weight: 600;
+            color: #2f1f0f;
+            padding: 8px 12px;
+            background: #f3e7d3;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: #c9a76b;
+            border: none;
+            color: #1b1b1b;
+            font-weight: 700;
+            font-size: 1.1rem;
+            padding: 14px 36px;
+            border-radius: 40px;
+            cursor: pointer;
+            box-shadow: 0 7px 0 #6d4f2b, 0 6px 16px black;
+            transition: all 0.08s linear;
+            letter-spacing: 0.5px;
+            border: 1px solid #f3e3c7;
+            text-transform: uppercase;
+        }
+
+        button:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 #6d4f2b, 0 6px 16px black;
+        }
+
+        button:disabled {
+            opacity: 0.45;
+            transform: translateY(4px);
+            box-shadow: 0 3px 0 #6d4f2b;
+            pointer-events: none;
+        }
+
+        .reset-btn {
+            background: #dbb87c;
+            box-shadow: 0 7px 0 #8b6b3f, 0 6px 16px black;
+            color: #261a0b;
+        }
+
+        /* адаптация */
+        @media (max-width: 700px) {
+            .game-container {
+                padding: 18px 12px 24px;
+                border-radius: 32px;
+            }
+            h1 {
+                font-size: 1.7rem;
+            }
+            .column {
+                min-width: 100%;
+            }
+            .author-card, .work-card {
+                padding: 12px 10px;
+                font-size: 0.9rem;
+                min-height: 65px;
+            }
+            button {
+                padding: 12px 24px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>Айымньылары сопоставление</h1>
+        <div class="subhead">Саха суруйааччылара уонна кинилэр айымньылара</div>
+
+        <div class="columns">
+            <!-- Левая колонка: авторы (по столбикам внутри) -->
+            <div class="column" id="authorsColumn">
+                <h2>Суруйааччылар</h2>
+                <div class="card-list" id="authorsList"></div>
+            </div>
+            <!-- Правая колонка: произведения -->
+            <div class="column" id="worksColumn">
+                <h2>Айымньылар</h2>
+                <div class="card-list" id="worksList"></div>
+            </div>
+        </div>
+
+        <div class="status" id="statusMessage">Ханнык да хаартысканы тал</div>
+
+        <div class="buttons">
+            <button id="resetButton" class="reset-btn">Салаллаа</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // Данные на якутском
+            const authorsData = [
+                { id: 'zolotarev', name: 'Николай Гаврилович Золотарев - Якутскай', shortName: 'Н.Г. Золотарев - Якутскай' },
+                { id: 'kulakovsky', name: 'Алексей Еличеевич Кулаковский - Өксөкүлээх Өлөксөй', shortName: 'А.Е. Кулаковский - Өксөкүлээх Өлөксөй' },
+                { id: 'sleptsov', name: 'Платон Алексеевич Слепцов - Ойуунускай', shortName: 'П.А. Слепцов - Ойуунускай' },
+                { id: 'sofronov', name: 'Анемподист Иванович Софронов - Алампа', shortName: 'А.И. Софронов - Алампа' }
+            ];
+
+            const worksData = [
+                { id: 'taptal', title: 'Таптал', authorId: 'zolotarev' },        // Золотарев - "Таптал"
+                { id: 'kyhyl_oyuun', title: 'Кыһыл Ойуун', authorId: 'kulakovsky' }, // Кулаковский - "Кыһыл Ойуун"
+                { id: 'oyuun_tuule', title: 'Ойуун түүлэ', authorId: 'sleptsov' },  // Слепцов - "Ойуун түүлэ"
+                { id: 'komusteeh_uruy', title: 'Көмүстээх үрүйэ', authorId: 'sofronov' } // Софронов - "Көмүстээх үрүйэ"
+            ];
+
+            // Проверим соответствие (на всякий случай)
+            // Согласно заданию: Николай Золотарев - Якутскай → "Көмүстээх үрүйэ" (но в задании пример: "Николай Гаврилович Золотарев - Якутскай - "Көмүстээх үрүйэ"")
+            // Однако в списке произведений порядок: "Таптал", "Кыһыл Ойуун", "Ойуун түүлэ", "Көмүстээх үрүйэ"
+            // Нужно исправить соответствия согласно примеру. 
+            // В задании чётко сказано: "Например: Николай Гаврилович Золотарев - Якутскай - "Көмүстээх үрүйэ"."
+            // Поэтому переназначим authorId для произведений:
+            // 1. "Көмүстээх үрүйэ" -> Золотарев (Якутскай)
+            // 2. "Таптал" -> Кулаковский? Но в задании не указано. Нужно логично распределить.
+            // В задании перечислены 4 автора и 4 произведения, но без явных соответствий кроме примера.
+            // Известные факты:
+            // - Платон Слепцов - Ойуунускай написал "Ойуун түүлэ" (это точно).
+            // - Алексей Кулаковский - Өксөкүлээх Өлөксөй написал "Кыһыл Ойуун" (также верно).
+            // - Анемподист Софронов - Алампа написал "Таптал" (стихотворение).
+            // - Николай Золотарев - Якутскай написал "Көмүстээх үрүйэ".
+            // Это соответствует примеру из задания (Золотарев - "Көмүстээх үрүйэ").
+            // Поэтому установим правильные связи:
+            const correctMapping = {
+                'zolotarev': 'komusteeh_uruy',   // Золотарев - Көмүстээх үрүйэ
+                'kulakovsky': 'kyhyl_oyuun',     // Кулаковский - Кыһыл Ойуун
+                'sleptsov': 'oyuun_tuule',       // Слепцов - Ойуун түүлэ
+                'sofronov': 'taptal'             // Софронов - Таптал
+            };
+
+            // Перезапишем worksData с правильными authorId
+            worksData[0].authorId = 'sofronov';    // Таптал -> Софронов (Алампа)
+            worksData[1].authorId = 'kulakovsky';  // Кыһыл Ойуун -> Кулаковский
+            worksData[2].authorId = 'sleptsov';    // Ойуун түүлэ -> Слепцов
+            worksData[3].authorId = 'zolotarev';   // Көмүстээх үрүйэ -> Золотарев
+
+            // Перемешаем произведения для интереса (но сохраним порядок отображения в правой колонке)
+            // Однако в задании сказано "справа должны быть тоже по столбикам их произведения" — вероятно, в произвольном порядке.
+            // Оставим фиксированный порядок как в массиве, но перемешаем для игры? 
+            // Лучше перемешать, чтобы дети искали. Но чтобы не усложнять, можно оставить как в списке, но тогда сопоставление очевидно? 
+            // Нет, в задании порядок: "Таптал", "Кыһыл Ойуун", "Ойуун түүлэ", "Көмүстээх үрүйэ" — и они не совпадают с порядком авторов.
+            // Авторы идут: Золотарев, Кулаковский, Слепцов, Софронов.
+            // Произведения: Таптал (Софронов), Кыһыл Ойуун (Кулаковский), Ойуун түүлэ (Слепцов), Көмүстээх үрүйэ (Золотарев).
+            // Так что перемешивать не нужно, и так интересно.
+
+            // Состояние игры
+            let selectedAuthorId = null;        // id выбранного автора
+            let selectedWorkId = null;          // id выбранного произведения
+            let matchedAuthors = new Set();     // id авторов, которые уже сопоставлены
+            let matchedWorks = new Set();       // id произведений, которые уже сопоставлены
+
+            // DOM элементы
+            const authorsListEl = document.getElementById('authorsList');
+            const worksListEl = document.getElementById('worksList');
+            const statusEl = document.getElementById('statusMessage');
+            const resetBtn = document.getElementById('resetButton');
+
+            // Отрисовка карточек
+            function render() {
+                // Очищаем
+                authorsListEl.innerHTML = '';
+                worksListEl.innerHTML = '';
+
+                // Авторы (всегда в фиксированном порядке, но с учётом matched)
+                authorsData.forEach(author => {
+                    const card = document.createElement('div');
+                    card.className = 'author-card';
+                    if (matchedAuthors.has(author.id)) {
+                        card.classList.add('matched');
+                    }
+                    if (selectedAuthorId === author.id && !matchedAuthors.has(author.id)) {
+                        card.classList.add('selected');
+                    }
+                    card.dataset.authorId = author.id;
+                    // Используем короткое имя для компактности, но полное тоже поместим (в title)
+                    card.textContent = author.shortName;
+                    card.title = author.name;
+                    card.addEventListener('click', () => onAuthorClick(author.id));
+                    authorsListEl.appendChild(card);
+                });
+
+                // Произведения (в фиксированном порядке, но перемешаем? Оставим как в задании)
+                worksData.forEach(work => {
+                    const card = document.createElement('div');
+                    card.className = 'work-card';
+                    if (matchedWorks.has(work.id)) {
+                        card.classList.add('matched');
+                    }
+                    if (selectedWorkId === work.id && !matchedWorks.has(work.id)) {
+                        card.classList.add('selected');
+                    }
+                    card.dataset.workId = work.id;
+                    card.textContent = work.title;
+                    card.title = work.title;
+                    card.addEventListener('click', () => onWorkClick(work.id));
+                    worksListEl.appendChild(card);
+                });
+
+                // Обновить статус
+                updateStatus();
+            }
+
+            // Обработчик клика по автору
+            function onAuthorClick(authorId) {
+                if (matchedAuthors.has(authorId)) return; // уже сопоставлен
+
+                // Если уже выбран этот же автор — снимаем выбор
+                if (selectedAuthorId === authorId) {
+                    selectedAuthorId = null;
+                    selectedWorkId = null; // сбрасываем и произведение, чтобы не было путаницы
+                    render();
+                    return;
+                }
+
+                // Если было выбрано произведение — пытаемся сопоставить
+                if (selectedWorkId !== null) {
+                    tryMatch(authorId, selectedWorkId);
+                } else {
+                    // Просто выбираем автора
+                    selectedAuthorId = authorId;
+                    selectedWorkId = null;
+                    render();
+                }
+            }
+
+            // Обработчик клика по произведению
+            function onWorkClick(workId) {
+                if (matchedWorks.has(workId)) return;
+
+                if (selectedWorkId === workId) {
+                    selectedWorkId = null;
+                    selectedAuthorId = null;
+                    render();
+                    return;
+                }
+
+                if (selectedAuthorId !== null) {
+                    tryMatch(selectedAuthorId, workId);
+                } else {
+                    selectedWorkId = workId;
+                    selectedAuthorId = null;
+                    render();
+                }
+            }
+
+            // Попытка сопоставления
+            function tryMatch(authorId, workId) {
+                // Находим произведение
+                const work = worksData.find(w => w.id === workId);
+                if (!work) return;
+
+                // Проверяем правильность: authorId должен совпадать с work.authorId
+                if (work.authorId === authorId) {
+                    // Верно!
+                    matchedAuthors.add(authorId);
+                    matchedWorks.add(workId);
+                    // Сбрасываем выделение
+                    selectedAuthorId = null;
+                    selectedWorkId = null;
+                    render();
+                    // Проверяем победу
+                    if (matchedAuthors.size === authorsData.length && matchedWorks.size === worksData.length) {
+                        statusEl.textContent = '🎉 Эҕэрдэ! Бары айымньылары сөпкө сопоставил! 🎉';
+                        statusEl.style.background = '#b8e0b0';
+                    } else {
+                        statusEl.textContent = '✅ Сөп! Салҕаа!';
+                        statusEl.style.background = '#d4edc9';
+                    }
+                } else {
+                    // Ошибка
+                    selectedAuthorId = null;
+                    selectedWorkId = null;
+                    render();
+                    statusEl.textContent = '❌ Сыыһа! Бу айымньы атын суруйааччыга тиксибэт.';
+                    statusEl.style.background = '#f8d7da';
+                    // Через секунду вернём нейтральный статус (если не победа)
+                    setTimeout(() => {
+                        if (matchedAuthors.size < authorsData.length) {
+                            statusEl.textContent = 'Ханнык да хаартысканы тал';
+                            statusEl.style.background = '#f3e7d3';
+                        }
+                    }, 1200);
+                }
+            }
+
+            // Обновление статуса (если не установлен особый)
+            function updateStatus() {
+                if (matchedAuthors.size === authorsData.length && matchedWorks.size === worksData.length) {
+                    statusEl.textContent = '🎉 Эҕэрдэ! Бары айымньылары сөпкө сопоставил! 🎉';
+                    statusEl.style.background = '#b8e0b0';
+                    return;
+                }
+                // Если статус не содержит временных сообщений об ошибке/успехе — ставим стандарт
+                if (!statusEl.textContent.includes('❌') && !statusEl.textContent.includes('✅') && !statusEl.textContent.includes('🎉')) {
+                    statusEl.textContent = 'Ханнык да хаартысканы тал';
+                    statusEl.style.background = '#f3e7d3';
+                }
+                // Если выделен автор или произведение — подсказка
+                if (selectedAuthorId && !selectedWorkId) {
+                    statusEl.textContent = 'Айымньыны тал';
+                } else if (!selectedAuthorId && selectedWorkId) {
+                    statusEl.textContent = 'Суруйааччыны тал';
+                } else if (selectedAuthorId && selectedWorkId) {
+                    // не должно происходить, но на всякий
+                }
+            }
+
+            // Сброс игры
+            function resetGame() {
+                selectedAuthorId = null;
+                selectedWorkId = null;
+                matchedAuthors.clear();
+                matchedWorks.clear();
+                statusEl.textContent = 'Ханнык да хаартысканы тал';
+                statusEl.style.background = '#f3e7d3';
+                render();
+            }
+
+            // Инициализация
+            function init() {
+                resetGame();
+                resetBtn.addEventListener('click', resetGame);
+            }
+
+            // Запуск
+            init();
+        })();
+    </script>
+</body>
+</html>
